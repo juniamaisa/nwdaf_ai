@@ -1,0 +1,19 @@
+# DEE image: local inference runtime + MEP client + testbed control API. Built natively for the detected platform
+# on top of a debootstrap Ubuntu 24.04 base (container registries are not reachable in the build environment).
+ARG BASE=nwdaf-base:noble
+FROM ${BASE}
+RUN python3 -m venv /opt/venv && groupadd -g 10001 nwdaf && useradd -u 10001 -g nwdaf -M -d /app nwdaf \
+ && mkdir -p /models /data && chown nwdaf:nwdaf /models /data
+ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1
+COPY deployment/requirements-dee.txt /tmp/requirements-dee.txt
+RUN --mount=type=secret,id=ca,required=false sh -c '[ -f /run/secrets/ca ] && export PIP_CERT=/run/secrets/ca; \
+    pip install --no-cache-dir -r /tmp/requirements-dee.txt'
+WORKDIR /app
+COPY config/ config/
+COPY nwdaf/__init__.py nwdaf/common.py nwdaf/nrf.py nwdaf/
+COPY use_cases/ use_cases/
+COPY dee/ dee/
+COPY training/__init__.py training/
+USER nwdaf
+EXPOSE 9000
+CMD ["hypercorn", "--bind", "0.0.0.0:9000", "dee.agent:app"]

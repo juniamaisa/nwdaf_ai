@@ -1,0 +1,73 @@
+# NWDAF-AIaaS containerized testbed (L2). Build: python main.py --mode build ; deploy: python main.py --mode deploy
+# Logical-to-physical mapping: nwdaf-aiaas = MLO + MRV + FA + DAaaS + TrainCluster (one management process);
+# each dee-* container = one DEE bound to one consumer identity; infer-* = inference services for placement studies.
+name: nwdaf
+x-dee: &dee
+  image: nwdaf-dee:latest
+  networks: [sbi, ctl]      # sbi: MTCP/MEP data path; ctl: testbed control (runner -> agent), never carries MTCP/MEP
+  volumes: [./secrets:/certs:ro, ../data:/app/data:ro, models:/models]
+  depends_on: {nwdaf-aiaas: {condition: service_healthy}}
+  cpus: ${DEE_CPUS:-0.5}
+  mem_limit: ${DEE_MEM:-768m}
+  healthcheck: {test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:9000/health')"], interval: 5s, retries: 20}
+x-dee-env: &dee-env
+  NWDAF_BASE_URL: https://nwdaf-aiaas:8443
+  TLS_CA: /certs/ca.crt
+  TLS_CERT: /certs/dee.crt
+  TLS_KEY: /certs/dee.key
+  CLIENT_SECRET_FILE: /certs/client_secret
+services:
+  nwdaf-aiaas:
+    image: nwdaf-mgmt:latest
+    networks: [sbi]
+    environment:
+      NWDAF_POLICY: proposed
+      NWDAF_SYNC: "1"
+      NWDAF_JWT_SECRET_FILE: /certs/jwt_secret
+      NWDAF_CLIENT_SECRET_FILE: /certs/client_secret
+    volumes: [nwdaf-state:/data, ./secrets:/certs:ro, ../data:/app/data:ro]   # data: DAaaS / training corpora (read-only)
+    ports: ["127.0.0.1:${MGMT_PORT:-8443}:8443"]   # loopback only: experiment runner endpoint (SAN localhost)
+    cpus: ${MGMT_CPUS:-1.0}
+    mem_limit: ${MGMT_MEM:-3g}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "--http2", "--cacert", "/certs/ca.crt", "--cert", "/certs/runner.crt", "--key", "/certs/runner.key", "https://localhost:8443/health"]
+      interval: 3s
+      retries: 40
+  dee-upf-1:            # UC3 consumer (Core domain, emulated UPF consumer)
+    <<: *dee
+    environment: {<<: *dee-env, CONSUMER_ID: upf-1, SERVICE: load_prediction}
+  dee-ocu-1:            # UC1 consumer (RAN/edge domain, emulated O-CU consumer)
+    <<: *dee
+    environment: {<<: *dee-env, CONSUMER_ID: ocu-1, SERVICE: cognitive_integrity}
+  infer-sidecar:        # inference service sharing dee-ocu-1's network namespace (sidecar placement)
+    image: nwdaf-dee:latest
+    network_mode: "service:dee-ocu-1"
+    volumes: [models:/models:ro]
+    environment: {INFER_MODEL: /models/active.onnx}
+    command: ["sh", "-c", "until [ -f $$INFER_MODEL ]; do sleep 1; done; exec hypercorn --bind 0.0.0.0:9100 'dee.infer_service:inference_app()'"]
+    profiles: [placement]
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/health', timeout=2)"]
+      interval: 2s
+      retries: 30
+      start_period: 5s
+  infer-remote:         # centralized inference service (remote placement, B1)
+    image: nwdaf-dee:latest
+    networks: [sbi]
+    volumes: [models:/models:ro]
+    environment: {INFER_MODEL: /models/active.onnx}
+    command: ["sh", "-c", "until [ -f $$INFER_MODEL ]; do sleep 1; done; exec hypercorn --bind 0.0.0.0:9100 'dee.infer_service:inference_app()'"]
+    profiles: [placement]
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/health', timeout=2)"]
+      interval: 2s
+      retries: 30
+      start_period: 5s
+networks:
+  sbi: {driver: bridge}
+  ctl: {driver: bridge}
+volumes:
+  nwdaf-state: {}
+  models: {}

@@ -1,0 +1,14 @@
+{
+ "nf": "udm",
+ "source": "OUTPUT_udm/dataset_output/bit40_compact_udm_S32.npz",
+ "source_sha256": "71c6cc13948f6206c4dae7673b702fa7bc91e69b5d547c9b911369fe7de8cd94",
+ "source_samples": 3581769,
+ "subset_samples": 35000,
+ "seed": 42,
+ "quota_per_split_balanced": {
+  "0": 20000,
+  "1": 5000,
+  "2": 10000
+ },
+ "split_strategy": "grouped_stratified_by_final_encoded_input_sha256"
+}

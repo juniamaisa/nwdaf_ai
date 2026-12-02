@@ -1,0 +1,13 @@
+logger:
+  level: info
+global:
+  max:
+    ue: 1024
+ausf:
+  sbi:
+    server:
+    - address: 10.55.0.11
+      port: 7777
+    client:
+      nrf:
+      - uri: http://10.55.0.10:7777

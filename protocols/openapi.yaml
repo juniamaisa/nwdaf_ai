@@ -1,0 +1,517 @@
+openapi: 3.1.0
+info:
+  title: NWDAF-AIaaS MTCP/MEP
+  description: Proposed experimental service-based interfaces for AI lifecycle management
+    via NWDAF. Not 3GPP-standardized APIs.
+  version: 1.0.0
+paths:
+  /oauth2/token:
+    post:
+      summary: Token
+      operationId: token_oauth2_token_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /mtcp/requests:
+    post:
+      summary: Mtcp Request
+      operationId: mtcp_request_mtcp_requests_post
+      parameters:
+      - name: idempotency-key
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Idempotency-Key
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /mtcp/requests/{rid}:
+    get:
+      summary: Mtcp Status
+      operationId: mtcp_status_mtcp_requests__rid__get
+      parameters:
+      - name: rid
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rid
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /mtcp/models/{model_id}/decommission:
+    post:
+      summary: Decommission
+      operationId: decommission_mtcp_models__model_id__decommission_post
+      parameters:
+      - name: model_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Model Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decommission'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /mep/requests:
+    post:
+      summary: Mep Request
+      operationId: mep_request_mep_requests_post
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /mep/artifacts/{sha}:
+    get:
+      summary: Artifact
+      operationId: artifact_mep_artifacts__sha__get
+      parameters:
+      - name: sha
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Sha
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /mep/reports:
+    post:
+      summary: Reports
+      operationId: reports_mep_reports_post
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reports'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /mep/subscriptions:
+    post:
+      summary: Subscribe
+      operationId: subscribe_mep_subscriptions_post
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Subscription'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /mep/subscriptions/{consumer_id}/events:
+    get:
+      summary: Events
+      operationId: events_mep_subscriptions__consumer_id__events_get
+      parameters:
+      - name: consumer_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Consumer Id
+      - name: after
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          title: After
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /health:
+    get:
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /metrics:
+    get:
+      summary: Metrics
+      operationId: metrics_metrics_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+components:
+  schemas:
+    Decommission:
+      properties:
+        version:
+          type: integer
+          title: Version
+        force:
+          type: boolean
+          title: Force
+          default: false
+      type: object
+      required:
+      - version
+      title: Decommission
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    ModelRequest:
+      properties:
+        consumer_id:
+          type: string
+          title: Consumer Id
+        service:
+          type: string
+          title: Service
+      type: object
+      required:
+      - consumer_id
+      - service
+      title: ModelRequest
+    Reports:
+      properties:
+        reports:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Reports
+      type: object
+      required:
+      - reports
+      title: Reports
+    Subscription:
+      properties:
+        consumer_id:
+          type: string
+          title: Consumer Id
+        service:
+          type: string
+          title: Service
+      type: object
+      required:
+      - consumer_id
+      - service
+      title: Subscription
+    TokenRequest:
+      properties:
+        client_id:
+          type: string
+          title: Client Id
+        client_secret:
+          type: string
+          title: Client Secret
+        scope:
+          type: string
+          title: Scope
+      type: object
+      required:
+      - client_id
+      - client_secret
+      - scope
+      title: TokenRequest
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    Intent:
+      type: object
+      required:
+      - intent_id
+      - consumer_id
+      - service
+      - task
+      - data_source
+      - execution_profile
+      - constraints
+      properties:
+        intent_id:
+          type: string
+        consumer_id:
+          type: string
+        service:
+          type: string
+          enum:
+          - cognitive_integrity
+          - load_prediction
+        task:
+          type: string
+          enum:
+          - binary_classification
+          - regression
+          - anomaly_detection
+        data_source:
+          type: string
+        execution_profile:
+          type: object
+          properties:
+            placement:
+              enum:
+              - local
+              - remote
+            runtime:
+              enum:
+              - onnx
+            precision:
+              enum:
+              - fp32
+              - int8
+            architecture:
+              type: string
+        constraints:
+          type: object
+          additionalProperties:
+            type: number
+          description: min_recall,min_pr_auc,min_precision,max_fpr,max_mae,max_rmse,max_nmae,max_p95_latency_ms,max_memory_mb
+        adaptation_policy:
+          type: object
+        training:
+          type: object
+    MEPReport:
+      type: object
+      required:
+      - consumer_id
+      - service
+      - kind
+      - window_id
+      properties:
+        consumer_id:
+          type: string
+        service:
+          type: string
+        model_uri:
+          type: string
+        model_version:
+          type: integer
+        window_id:
+          type: integer
+        kind:
+          enum:
+          - runtime
+          - ground_truth
+          - load_ack
+          - load_failure
+        role:
+          enum:
+          - active
+          - shadow
+          - canary
+          - candidate
+        metrics:
+          type: object
+        ground_truth_available:
+          type: boolean
+        reason:
+          type: string
+  securitySchemes:
+    oAuth2ClientCredentials:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: /oauth2/token
+          scopes:
+            nnwdaf-aiaas-mtcp: MTCP
+            nnwdaf-aiaas-mep: MEP
+            nnwdaf-aiaas-admin: decommission
+security:
+- oAuth2ClientCredentials: []

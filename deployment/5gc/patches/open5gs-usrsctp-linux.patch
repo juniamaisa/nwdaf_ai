@@ -1,0 +1,22 @@
+diff --git a/lib/sctp/meson.build b/lib/sctp/meson.build
+index fdbecfc..af6ff13 100644
+--- a/lib/sctp/meson.build
++++ b/lib/sctp/meson.build
+@@ -34,7 +34,7 @@ libsctp_sources = files('''
+     ogs-sctp.c
+ '''.split())
+ 
+-if host_system == 'darwin'
++if host_system == 'darwin' or get_option('usrsctp')
+     sctp_dep = dependency('usrsctp',
+         version: ['>=0.9.5'],
+         fallback: ['usrsctp', 'usrsctp_dep'],
+diff --git a/meson_options.txt b/meson_options.txt
+index 2acd9be..4f88a93 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -1,2 +1,4 @@
+ option('fuzzing', type: 'boolean', value: false, description: 'Enable fuzzing tests')
+ option('lib_fuzzing_engine', type : 'string', value : '', description : 'Path to the libFuzzer engine library')
++
++option('usrsctp', type : 'boolean', value : false, description : 'Use userspace SCTP (usrsctp) on Linux (hosts without kernel SCTP)')

@@ -1,0 +1,72 @@
+# NWDAF-AIaaS framework configuration (single authoritative source for every parameter).
+# Profiles in experiments.yaml override only the keys they name.
+framework:
+  runtime_dir: runtime              # SQLite DB, artifacts, keys, DAaaS store
+  manifest_validity_s: 86400        # DEE may run a model autonomously until this expires
+  max_concurrent_lifecycles: 2      # bounded TrainCluster concurrency
+  max_report_batch: 512             # MEP-Report batch bound
+  request_timeout_s: 5.0
+  auth:
+    enabled: true
+    secret_env: NWDAF_JWT_SECRET    # HS256 secret; the default is for local experiments only
+    default_secret: local-experiments-only-change-me
+    client_secret_env: NWDAF_CLIENT_SECRET   # client credential for the emulated token endpoint (separate from the signing key)
+    default_client_secret: local-client-only-change-me
+    token_ttl_s: 3600
+    issuer: nrf.local               # emulates NRF as OAuth2 authorization server (TS 29.510)
+
+controller:                         # intent-driven lifecycle controller (policy idlm-v1)
+  policy_version: idlm-v1
+  violation_windows: 3              # hysteresis: consecutive violating windows before acting
+  cooldown_windows: 4               # minimum windows between two adaptations of one consumer
+  adaptation_budget: 20             # max adaptations per consumer per run
+  max_retries: 2                    # bounded retries of a failed lifecycle step
+  rollout: shadow                   # direct | shadow | canary
+  observation_windows: 2            # shadow/canary observation period before promotion
+  canary_fraction: 0.5
+  promotion_epsilon: 0.0            # candidate must not be worse than incumbent minus epsilon
+  rollback_guard_windows: 3         # post-promotion windows during which automatic rollback is armed
+  reuse_enabled: true               # try retained validated versions before training
+  reuse_eval_windows: 2             # newest labelled windows used to evaluate reuse/rollback candidates
+  recovery_windows: 3               # consecutive compliant windows that close a violation episode
+  retry_backoff_windows: 2          # backoff after a rejected/failed candidate
+  max_epoch_escalation: 4           # bound of the epoch multiplier after rejected candidates
+  training_data: sliding            # sliding | episode (post-change windows only)
+  min_episode_windows: 4            # episode mode: minimum post-change windows before training
+  fine_tune: true                   # fine-tune the active model when episode data are scarce
+  full_retrain_windows: 12          # episode mode: below this, fine-tune instead of retrain
+  validation_windows: 3             # newest windows held out for MTCP-Validate on adaptation
+  quality_gate: improvement         # absolute | improvement (relative gain over a violating incumbent)
+  improvement_min_gain: 0.1
+  # canary_v2: sequential paired non-inferiority decision (a-priori parameters; the 2-window 'canary' is kept as history)
+  ni_margin: 0.10                   # delta: candidate may be at most 10% worse (relative primary metric)
+  ni_alpha: 0.05                    # one-sided level per look (no alpha spending; FAR measured empirically in E08)
+  ni_min_windows: 4
+  ni_max_windows: 12
+  # idlm-v2 extensions (disabled in idlm-v1; enabled by policy proposed_v2; values calibrated on pilot seeds only)
+  predictive_trigger: false
+  urgent_rollout: null              # rollout used when the incumbent violates the intent (null = 'rollout')
+  ewma_alpha: 0.3
+  slope_windows: 4
+  margin_fraction: 0.15
+  forecast_horizon_windows: 6
+  ewma_warmup_windows: 4            # windows after a promotion before predictive alarms are considered
+  # switches used to express baselines and ablations (see nwdaf/mlo.py POLICIES)
+  adapt: true
+  gates: true
+  rollback: true
+  periodic_windows: 0
+
+dee:
+  report_every_windows: 1
+  buffer_max_reports: 2000          # bounded local feedback buffer
+  delivery_retries: 3
+  keep_standby_in_memory: true
+  # V3 (defaults reproduce V2 behaviour): authorization lease and feedback batching
+  lease_syncs: null                 # null = fail-open; 0 = fail-closed; k = serve for k failed syncs, then fail closed
+  report_batch: 1                   # windows per MEP-Report POST
+  max_report_age_windows: null      # freshness bound on queued feedback (null = none)
+  urgent_flush: false               # flush immediately when a labelled window violated the intent
+
+daaas:
+  recent_windows_for_training: 48   # operational windows used for (re)training

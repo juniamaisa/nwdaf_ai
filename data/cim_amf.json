@@ -1,0 +1,14 @@
+{
+ "nf": "amf",
+ "source": "OUTPUT_amf/dataset_output/bit40_compact_amf_S32.npz",
+ "source_sha256": "35f5046aaf694dd9c23dbe9ed48a7689f4fa8ebc7f9e173d964e0d7d8eb92640",
+ "source_samples": 3821341,
+ "subset_samples": 35000,
+ "seed": 42,
+ "quota_per_split_balanced": {
+  "0": 20000,
+  "1": 5000,
+  "2": 10000
+ },
+ "split_strategy": "grouped_stratified_by_final_encoded_input_sha256"
+}

@@ -1,0 +1,14 @@
+{
+ "nf": "udr",
+ "source": "OUTPUT_udr/dataset_output/bit40_compact_udr_S32.npz",
+ "source_sha256": "c996569e7ac9f97696bedeff7ae4a1ecb5be0db1b184ab35ce752ea2c1e008d6",
+ "source_samples": 4390952,
+ "subset_samples": 35000,
+ "seed": 42,
+ "quota_per_split_balanced": {
+  "0": 20000,
+  "1": 5000,
+  "2": 10000
+ },
+ "split_strategy": "grouped_stratified_by_final_encoded_input_sha256"
+}

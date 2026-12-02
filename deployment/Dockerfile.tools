@@ -1,0 +1,7 @@
+# Helper image for host-independent preparation steps: fetching pinned 5GC/RAN sources (git, meson subprojects),
+# applying patches, fetching the 3GPP OpenAPI files and generating the testbed configuration (PyYAML).
+ARG BASE=nwdaf-base:noble
+FROM ${BASE}
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      git meson ninja-build python3-yaml patch sed \
+ && rm -rf /var/lib/apt/lists/*

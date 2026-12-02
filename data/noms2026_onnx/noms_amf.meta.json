@@ -1,0 +1,223 @@
+{
+  "schema_version": 4,
+  "model_name": "TinySeparableCNN40",
+  "sequence_length": 32,
+  "input_channels": 40,
+  "input_shape": [
+    "B",
+    40,
+    32
+  ],
+  "threshold": 0.7599999999999999,
+  "bit_shifts": [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0,
+    15,
+    14,
+    13,
+    12,
+    11,
+    10,
+    9,
+    8,
+    23,
+    22,
+    21,
+    20,
+    19,
+    18,
+    17,
+    16,
+    31,
+    30,
+    29,
+    28,
+    27,
+    26,
+    25,
+    24,
+    39,
+    38,
+    37,
+    36,
+    35,
+    34,
+    33,
+    32
+  ],
+  "onnx_opset": 17,
+  "onnx_output": "raw_logits",
+  "onnx_probability_transform": "sigmoid",
+  "onnx_validation": "onnx.checker.check_model:ok",
+  "pickle_security_notice": "Load model.pkl only from a trusted source. Pickle deserialization can execute code.",
+  "metadata": {
+    "run_id": "20260717T210706Z",
+    "best_epoch": 2,
+    "selection_metric": "mcc",
+    "best_selection_score": 0.9997958660429334,
+    "threshold_metric": "mcc",
+    "threshold_score": 0.9997958660429334,
+    "dataset": "C:\\Users\\Junia\\Desktop\\5G-rop\\binaries\\offline_npz\\OUTPUT_amf\\dataset_output\\bit40_compact_amf_S32.npz",
+    "architecture": "x86_64",
+    "seed": 42,
+    "training_hyperparameters": {
+      "epochs": 3,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "weight_decay": 0.001
+    },
+    "leakage_audit": {
+      "passed": true,
+      "split_strategy": "grouped_stratified_by_final_encoded_input_sha256",
+      "threshold_selection_split": "validation",
+      "model_selection_split": "validation",
+      "test_access_policy": "test evaluated once after model and threshold selection",
+      "final_input_groups": {
+        "group_name": "final_input_group",
+        "unique_groups": {
+          "train": 1879757,
+          "validation": 537073,
+          "test": 268537
+        },
+        "cross_split_overlaps": {
+          "train_vs_validation": 0,
+          "train_vs_test": 0,
+          "validation_vs_test": 0
+        },
+        "passed": true
+      },
+      "raw_chain_groups": {
+        "group_name": "raw_chain_group",
+        "unique_groups": {
+          "train": 1880012,
+          "validation": 537142,
+          "test": 268566
+        },
+        "cross_split_overlaps": {
+          "train_vs_validation": 0,
+          "train_vs_test": 0,
+          "validation_vs_test": 0
+        },
+        "passed": true
+      },
+      "split_rows": {
+        "train": 2670281,
+        "validation": 764170,
+        "test": 386890
+      },
+      "split_classes": {
+        "train": {
+          "class_0": 1338541,
+          "class_1": 1331740
+        },
+        "validation": {
+          "class_0": 382908,
+          "class_1": 381262
+        },
+        "test": {
+          "class_0": 191518,
+          "class_1": 195372
+        }
+      }
+    },
+    "metrics": {
+      "train": {
+        "loss": 0.005525921721669186,
+        "accuracy": 0.9998835328566544,
+        "balanced_accuracy": 0.9998836818492459,
+        "precision": 0.9998243107387433,
+        "recall": 0.9999421809061829,
+        "sensitivity": 0.9999421809061829,
+        "specificity": 0.9998251827923089,
+        "f1": 0.9998832423487134,
+        "mcc": 0.9997670711843125,
+        "roc_auc": 0.9999948838792393,
+        "pr_auc": 0.999984623581058,
+        "brier_score": 0.00033310707652844105,
+        "fpr": 0.00017481720769106063,
+        "fnr": 5.7819093817111445e-05,
+        "npv": 0.9999424679314756,
+        "positive_rate": 0.49872653851785637,
+        "predicted_positive_rate": 0.49878533382816265,
+        "tn": 1338307,
+        "fp": 234,
+        "fn": 77,
+        "tp": 1331663,
+        "samples": 2670281,
+        "positives": 1331740,
+        "negatives": 1338541
+      },
+      "validation": {
+        "loss": 0.005451173714104738,
+        "accuracy": 0.9998979284714135,
+        "balanced_accuracy": 0.9998980802087003,
+        "precision": 0.9998269152094326,
+        "recall": 0.9999685255808342,
+        "sensitivity": 0.9999685255808342,
+        "specificity": 0.9998276348365664,
+        "f1": 0.9998977153812463,
+        "mcc": 0.9997958660429334,
+        "roc_auc": 0.99999942439896,
+        "pr_auc": 0.9999994165769187,
+        "brier_score": 0.00031361713881010905,
+        "fpr": 0.00017236516343351404,
+        "fnr": 3.147441916582298e-05,
+        "npv": 0.9999686564591201,
+        "positive_rate": 0.4989230145124776,
+        "predicted_positive_rate": 0.49899367941688366,
+        "tn": 382842,
+        "fp": 66,
+        "fn": 12,
+        "tp": 381250,
+        "samples": 764170,
+        "positives": 381262,
+        "negatives": 382908
+      },
+      "test": {
+        "loss": 0.005741649090290274,
+        "accuracy": 0.9998733490139317,
+        "balanced_accuracy": 0.9998724351896263,
+        "precision": 0.9997850639946368,
+        "recall": 0.9999641709149725,
+        "sensitivity": 0.9999641709149725,
+        "specificity": 0.9997806994642802,
+        "f1": 0.9998746094339768,
+        "mcc": 0.9997466888002647,
+        "roc_auc": 0.9999940007223452,
+        "pr_auc": 0.9999935180322835,
+        "brier_score": 0.00039801352929083855,
+        "fpr": 0.00021930053571988012,
+        "fnr": 3.582908502753721e-05,
+        "npv": 0.9999634432299473,
+        "positive_rate": 0.5049807438806896,
+        "predicted_positive_rate": 0.5050712088707384,
+        "tn": 191476,
+        "fp": 42,
+        "fn": 7,
+        "tp": 195365,
+        "samples": 386890,
+        "positives": 195372,
+        "negatives": 191518
+      }
+    }
+  },
+  "files": {
+    "pt": "C:\\Users\\Junia\\Desktop\\5G-rop\\binaries\\offline_npz\\OUTPUT_amf\\runtime_artifacts\\model.pt",
+    "pth": "C:\\Users\\Junia\\Desktop\\5G-rop\\binaries\\offline_npz\\OUTPUT_amf\\runtime_artifacts\\model.pth",
+    "pickle": "C:\\Users\\Junia\\Desktop\\5G-rop\\binaries\\offline_npz\\OUTPUT_amf\\runtime_artifacts\\model.pkl",
+    "onnx": "C:\\Users\\Junia\\Desktop\\5G-rop\\binaries\\offline_npz\\OUTPUT_amf\\runtime_artifacts\\model.onnx",
+    "metadata": "C:\\Users\\Junia\\Desktop\\5G-rop\\binaries\\offline_npz\\OUTPUT_amf\\runtime_artifacts\\model_metadata.json"
+  },
+  "sha256": {
+    "pt": "e78bf9f9028a500a7a4ae7307b9a97e0f33c3db92bd4f65878d2ac25c7b9d159",
+    "pth": "01d895e0718093cd6c30838be0040b4a23266e0ab10119cc7b315dc52eb3188b",
+    "pickle": "aa145b6dbe807aebe2a35fb5ca39f2e2274db95fd6ea739413623ef9f7d3b14f",
+    "onnx": "2c229126e089266fbb883a88a95bbc662dbf1393b0af469bf79d4e1af4a42083"
+  }
+}

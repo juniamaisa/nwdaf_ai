@@ -1,0 +1,19 @@
+--- a/src/lib/udp/server.cpp
++++ b/src/lib/udp/server.cpp
+@@ -14,8 +14,15 @@
+ namespace udp
+ {
+ 
+-UdpServer::UdpServer() : sockets{Socket::CreateUdp4(), Socket::CreateUdp6()}
++UdpServer::UdpServer() : sockets{Socket::CreateUdp4()}
+ {
++    try
++    {
++        sockets.push_back(Socket::CreateUdp6()); // IPv6 may be disabled on the host (NWDAF-AIaaS V3 testbed)
++    }
++    catch (const std::exception &)
++    {
++    }
+ }
+ 
+ UdpServer::UdpServer(const std::string &address, uint16_t port) : sockets{Socket::CreateAndBindUdp({address, port})}

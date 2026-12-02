@@ -1,0 +1,14 @@
+{
+ "nf": "pcf",
+ "source": "OUTPUT_pcf/dataset_output/bit40_compact_pcf_S32.npz",
+ "source_sha256": "d523e440fe2c50bd87781f3e6dc582357a1f256b235acef17d671eb174768f7e",
+ "source_samples": 4681498,
+ "subset_samples": 35000,
+ "seed": 42,
+ "quota_per_split_balanced": {
+  "0": 20000,
+  "1": 5000,
+  "2": 10000
+ },
+ "split_strategy": "grouped_stratified_by_final_encoded_input_sha256"
+}

@@ -1,0 +1,14 @@
+{
+ "nf": "smf",
+ "source": "OUTPUT_smf/dataset_output/bit40_compact_smf_S32.npz",
+ "source_sha256": "0c532dec6b6f736bea01ef1c555648346ee87d2920443a05a4071bc68451df3f",
+ "source_samples": 3537529,
+ "subset_samples": 35000,
+ "seed": 42,
+ "quota_per_split_balanced": {
+  "0": 20000,
+  "1": 5000,
+  "2": 10000
+ },
+ "split_strategy": "grouped_stratified_by_final_encoded_input_sha256"
+}

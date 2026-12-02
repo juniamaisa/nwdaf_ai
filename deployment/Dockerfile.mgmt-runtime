@@ -1,0 +1,14 @@
+# Management RUNTIME image (dependencies only, built once; ~9.7 GB because PyPI torch is a CUDA build): MLO + MRV + FA + DAaaS + TrainCluster (one management process; logical separation kept).
+# Shares its first layers with Dockerfile.dee (identical instructions -> shared build cache).
+ARG BASE=nwdaf-base:noble
+FROM ${BASE}
+RUN python3 -m venv /opt/venv && groupadd -g 10001 nwdaf && useradd -u 10001 -g nwdaf -M -d /app nwdaf \
+ && mkdir -p /models /data && chown nwdaf:nwdaf /models /data
+ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1
+COPY deployment/requirements-dee.txt /tmp/requirements-dee.txt
+RUN --mount=type=secret,id=ca,required=false sh -c '[ -f /run/secrets/ca ] && export PIP_CERT=/run/secrets/ca; \
+    pip install --no-cache-dir -r /tmp/requirements-dee.txt'
+ARG TORCH_INDEX=https://pypi.org/simple
+COPY deployment/requirements-mgmt.txt /tmp/requirements-mgmt.txt
+RUN --mount=type=secret,id=ca,required=false sh -c '[ -f /run/secrets/ca ] && export PIP_CERT=/run/secrets/ca; \
+    pip install --no-cache-dir --index-url ${TORCH_INDEX} --extra-index-url https://pypi.org/simple -r /tmp/requirements-mgmt.txt'

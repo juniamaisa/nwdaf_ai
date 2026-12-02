@@ -1,0 +1,14 @@
+# DEE image (Python 3.12, linux/amd64): inference, MEP client, testbed control API. No PyTorch.
+numpy==2.5.3
+onnx==1.23.2
+onnxruntime==1.29.0
+scikit-learn==1.9.1
+scipy==1.18.1
+httpx[http2]==0.29.0
+fastapi==0.165.0
+starlette==1.7.0
+hypercorn==0.18.0
+pydantic==2.13.5
+PyYAML==6.0.3
+cryptography==50.0.1
+psutil==7.2.2

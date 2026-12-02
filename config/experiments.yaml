@@ -1,0 +1,179 @@
+# Execution profiles. 'paper' is the full evaluation; 'smoke' validates the pipeline end to end in minutes.
+seed_partitions:                       # independent seed partitions (no seed is reused across partitions)
+  development: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]          # v1 runs and debugging; H3 root-cause analysis
+  pilot: [2001, 2002, 2003, 2004, 2005]                  # idlm-v2 calibration only
+  operational: [4101]                                    # V3 measured-trace workload seed (E14/E15)
+  e15_training: [4201, 4202, 4203]                      # V3 E15 model-training seeds (measured traces)
+  e18: [4401, 4402, 4403, 4404, 4405]                   # V3 E18 batching evaluation
+  e17_pilot: [4601, 4602]                               # V3 E17 pilot (design defects found; not reported as result)
+  e17: [4603, 4604]                                      # V3 E17 final
+  e19: [4501, 4502, 4503]                                # V3 E19 revocation grid
+  e24: [4701]                                            # final: Nnwdaf_AnalyticsInfo validation
+  canary_v3: [4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008, 4009, 4010]   # V3 E23 held-out evaluation
+  final: [3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010]   # frozen-configuration evaluation only
+profiles:
+  smoke:
+    workers: 2
+    operational:
+      telemetry: {scenarios: [stationary, abrupt], seed: 4101, history: 4, windows: 12, period_s: 0.25, scale_mbps: 10}   # E17 needs the stationary trace, history+windows >= its windows
+      lifecycle: {seeds: [4201], live_scenarios: [abrupt]}
+      dee_impact: {conditions: [B0_no_aiaas, idle, active, heavy], repetitions: 1, seed: 4301}
+    v3:
+      resources: {seeds: [4601], policies: [proposed], quotas: [0.05], base_cpus: 0.5, windows: 12, switch_at: 4}
+      batching: {scenarios: [abrupt], n_seeds: 1, batches: [1, 16], max_age: 8, windows: 36}
+      revocation: {n_seeds: 1, leases: [2], partitions: [4], windows: 16, partition_at: 4, revoke_after: 1, live: false, live_lease: 2, live_partition: 4}
+      canary: {n_seeds: 1, gains: [0.0, 0.30], n_max: 30, pre_windows: 4, horizon: 34}
+    audit:
+      e15_live: {scenarios: [abrupt], seeds: [4201]}
+      e16_isolation: {conditions: [B0_no_aiaas, heavy_isolated], repetitions: 1, seed: 4302}
+      e18_direct: {scenarios: [abrupt], seeds: [4401], configs: [[1, false, null], [16, false, null], [16, true, 8]]}
+      e19_extended: {leases: [2], partitions: [4], revoke_after: [0, 3], seeds: [4501]}
+      e24: {scenario: abrupt, seed: 4701}
+    containerized:
+      adaptation: {n_seeds: 1, windows: 48, stacks: 1, uc3_scenarios: [abrupt, resource_constrained], uc1_scenarios: [abrupt], uc1_n_seeds: 1, uc1_windows: 12, labels: [B1_static, P_idlm-v1, P_idlm-v2], uc1_labels: [P_idlm-v1]}
+      ablations: {n_seeds: 1, windows: 48, stacks: 1, scenarios: [abrupt]}
+      lifecycle: {extra_nfs: [amf], windows: 4}
+      placement: {requests: 200, repetitions: 1}
+      overhead: {n: 50, batches: [1, 10], extra_values: [0], idle_s: 5}
+      faults: {n_seeds: 1, windows: 40, at: 20, outage_windows: 4, kinds: [none, mgmt_restart, dee_partition, dee_kill, loss_0.10]}
+      governance: {n_seeds: 1, gains: [0.0, 0.3], designs: [canary, canary_v2], pre_windows: 4, horizon: 12}
+      scalability: {consumers: [1, 8], report_hz: [1], duration_s: 4, repetitions: 1}
+      saturation: {mgmt_cpus: [1.0], dee_cpus: [0.5], consumers: 16, report_hz: 10, duration_s: 4, repetitions: 1}
+    pilot: {scenarios: [abrupt, stationary], n_seeds: 1, windows: 48}
+    adaptation: {uc3_scenarios: [abrupt], uc1_scenarios: [abrupt], policies: [static, proposed], seeds: [1],
+                 uc1_seeds: [1], windows: 36, uc1_windows: 12, history: 168}
+    ablations: {scenarios: [abrupt], seeds: [1], windows: 36}
+    governance: {seeds: [1], pre_windows: 3, post_windows: 6, policies: [direct_ungated, proposed_shadow]}
+    quantization: {nfs: [upf], seeds: [1]}
+    e03: {requests: 200, delays_ms: [0, 10], warmup: 20}
+    scalability: {consumers: [1, 8], report_hz: [1], duration_s: 4, repetitions: 1, versions: [1, 3], storage_consumers: [1, 8]}
+    faults: {loss: [0.0, 0.1], seeds: [1], windows: 36, outage_s: 3}
+    heterogeneous: {extra_nfs: [amf], windows: 3}
+  dev:
+    workers: 2
+    # V3 sections added at repository consolidation (2026-12-02) for debugging: between smoke and paper, never reported.
+    operational:
+      telemetry: {scenarios: [stationary, abrupt], seed: 4101, history: 12, windows: 24, period_s: 0.25, scale_mbps: 10}
+      lifecycle: {seeds: [4201], live_scenarios: [abrupt]}
+      dee_impact: {conditions: [B0_no_aiaas, idle, active, heavy], repetitions: 2, seed: 4301}
+    v3:
+      resources: {seeds: [4603], policies: [static, proposed], quotas: [0.05], base_cpus: 0.5, windows: 24, switch_at: 8, max_memory_mb: 256}
+      batching: {scenarios: [abrupt], n_seeds: 2, batches: [1, 16], max_age: 8, windows: 48}
+      revocation: {n_seeds: 1, leases: [2], partitions: [2, 8], windows: 24, partition_at: 6, revoke_after: 1, live: true, live_lease: 2, live_partition: 6}
+      canary: {n_seeds: 2, gains: [0.0, 0.02], n_max: 30, pre_windows: 6, horizon: 34}
+    audit:
+      e15_live: {scenarios: [abrupt], seeds: [4201]}
+      e16_isolation: {conditions: [B0_no_aiaas, heavy_unrestricted, heavy_isolated], repetitions: 2, seed: 4302}
+      e18_direct: {scenarios: [abrupt], seeds: [4401], configs: [[1, false, null], [16, true, 8]]}
+      e19_extended: {leases: [2], partitions: [2, 8], revoke_after: [0, 3], seeds: [4501]}
+      e24: {scenario: abrupt, seed: 4701}
+    containerized:
+      adaptation: {n_seeds: 2, windows: 168, stacks: 1, uc3_scenarios: [abrupt, resource_constrained], uc1_scenarios: [abrupt], uc1_n_seeds: 1, uc1_windows: 12, labels: [B1_static, P_idlm-v1, P_idlm-v2], uc1_labels: [P_idlm-v1]}
+      ablations: {n_seeds: 2, windows: 168, stacks: 1, scenarios: [abrupt]}
+      lifecycle: {extra_nfs: [amf], windows: 4}
+      placement: {requests: 200, repetitions: 1}
+      overhead: {n: 50, batches: [1, 10], extra_values: [0], idle_s: 5}
+      faults: {n_seeds: 1, windows: 40, at: 20, outage_windows: 4, kinds: [none, mgmt_restart, dee_partition, dee_kill, loss_0.10]}
+      governance: {n_seeds: 1, gains: [0.0, 0.3], designs: [canary, canary_v2], pre_windows: 4, horizon: 12}
+      scalability: {consumers: [1, 8], report_hz: [1], duration_s: 4, repetitions: 1}
+      saturation: {mgmt_cpus: [1.0], dee_cpus: [0.5], consumers: 16, report_hz: 10, duration_s: 4, repetitions: 1}
+    pilot: {scenarios: [stationary, gradual, abrupt, recurring, bursty], n_seeds: 2, windows: 168}
+    adaptation: {uc3_scenarios: [stationary, abrupt, recurring], uc1_scenarios: [stationary, abrupt],
+                 policies: [static, periodic, threshold, adaptive_direct, proposed], seeds: [1, 2], uc1_seeds: [1],
+                 windows: 96, uc1_windows: 24, history: 168}
+    ablations: {scenarios: [abrupt], seeds: [1, 2], windows: 96}
+    governance: {seeds: [1], pre_windows: 3, post_windows: 8, policies: [direct_ungated, direct_gated, proposed_shadow, proposed_canary]}
+    quantization: {nfs: [upf, amf], seeds: [1]}
+    e03: {requests: 500, delays_ms: [0, 10, 50], warmup: 50}
+    scalability: {consumers: [1, 8, 32], report_hz: [1, 10], duration_s: 6, repetitions: 1, versions: [1, 3], storage_consumers: [1, 8, 32]}
+    faults: {loss: [0.0, 0.05, 0.1], seeds: [1], windows: 96, outage_s: 4}
+    heterogeneous: {extra_nfs: [amf, smf, nrf], windows: 4}
+  paper:
+    workers: 2
+    operational:     # V3, L3 testbed. Trace seed 4101 is outside all V2 partitions (new partition 'operational').
+      telemetry: {scenarios: [stationary, abrupt, recurring], seed: 4101, history: 48, windows: 72, period_s: 0.25, scale_mbps: 10}
+      lifecycle: {seeds: [4201, 4202, 4203], live_scenarios: [abrupt]}
+      dee_impact: {conditions: [B0_no_aiaas, idle, active, heavy], repetitions: 5, seed: 4301}
+    v3:
+      # E17 pilot (seeds 4601-4602, run 20261128T225039) exposed a memory-constraint confound and shadow rollback of the variant;
+      # final: new seeds, memory bound relaxed so only the CPU quota acts, runtime variant change activated directly
+      resources: {seeds: [4603, 4604], policies: [static, proposed], quotas: [0.05, 0.1], base_cpus: 0.5, windows: 40, switch_at: 10, max_memory_mb: 256}
+      batching: {scenarios: [abrupt, recurring], n_seeds: 5, batches: [1, 4, 8, 16], max_age: 8, windows: 96}
+      revocation: {n_seeds: 3, leases: [2, 5], partitions: [2, 4, 8, 16], windows: 32, partition_at: 8, revoke_after: 1, live: true, live_lease: 2, live_partition: 6}
+      # gains: E08/E08B near-margin grid (first E23 run with gains 0.05-0.30 was far beyond the margin; kept as history)
+      canary: {n_seeds: 10, gains: [0.0, 0.005, 0.01, 0.015, 0.02, 0.03], n_max: 30, pre_windows: 6, horizon: 34}
+    audit:           # V3 final audit (2026-11-29); seeds reuse the partitions of the audited experiments
+      e15_live: {scenarios: [abrupt, recurring], seeds: [4201, 4202, 4203]}
+      e16_isolation: {conditions: [B0_no_aiaas, heavy_unrestricted, heavy_quota, heavy_isolated], repetitions: 5, seed: 4302}
+      e18_direct: {scenarios: [abrupt], seeds: [4401, 4402, 4403], configs: [[1, false, null], [16, false, null], [16, true, 8]]}
+      e19_extended: {leases: [2, 5], partitions: [2, 4, 8, 16], revoke_after: [0, 1, 3, 6], seeds: [4501]}
+      e24: {scenario: abrupt, seed: 4701}             # new seed (partition e24)
+    containerized:
+      adaptation: {n_seeds: 10, windows: 168, stacks: 2, uc1_n_seeds: 3, uc1_windows: 36}
+      ablations: {n_seeds: 5, windows: 168, stacks: 2, scenarios: [abrupt, recurring]}
+      lifecycle: {extra_nfs: [amf, smf, nrf], windows: 6}
+      placement: {requests: 2000, repetitions: 3}
+      overhead: {n: 300, batches: [1, 10, 50], extra_values: [0, 100], idle_s: 20}
+      faults: {n_seeds: 3, windows: 120, at: 60, outage_windows: 8}
+      governance: {n_seeds: 10, gains: [0.0, 0.03, 0.06, 0.15, 0.30], designs: [direct, canary, shadow, canary_v2], pre_windows: 6, horizon: 16}
+      governance_margin: {n_seeds: 10, gains: [0.005, 0.01, 0.015, 0.02], designs: [canary, shadow, canary_v2], pre_windows: 6, horizon: 16}
+      scalability: {consumers: [1, 4, 16, 64, 128, 256], report_hz: [1, 10], duration_s: 10, repetitions: 3}
+      saturation: {mgmt_cpus: [0.5, 1.0, 2.0], dee_cpus: [0.25, 0.5, 1.0], consumers: 128, report_hz: 10, duration_s: 10, repetitions: 3}
+    pilot: {scenarios: [stationary, gradual, abrupt, recurring, bursty], n_seeds: 5, windows: 168}
+    adaptation: {uc3_scenarios: [stationary, gradual, abrupt, recurring], uc1_scenarios: [stationary, abrupt],
+                 policies: [static, periodic, threshold, adaptive_direct, proposed], seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                 uc1_seeds: [1, 2, 3], windows: 168, uc1_windows: 36, history: 168}
+    ablations: {scenarios: [abrupt, recurring], seeds: [1, 2, 3, 4, 5], windows: 168}
+    governance: {seeds: [1, 2, 3], pre_windows: 3, post_windows: 8,
+                 policies: [direct_ungated, direct_gated, proposed_shadow, proposed_canary]}
+    quantization: {nfs: [amf, ausf, nrf, nssf, pcf, smf, udm, udr, upf], seeds: [1, 2, 3]}
+    e03: {requests: 2000, delays_ms: [0, 10, 50, 100], warmup: 100}
+    scalability: {consumers: [1, 4, 8, 16, 32, 64, 128], report_hz: [1, 10], duration_s: 10, repetitions: 3,
+                  versions: [1, 3, 5], storage_consumers: [1, 4, 8, 16, 32, 64, 128]}
+    faults: {loss: [0.0, 0.01, 0.05, 0.1], seeds: [1, 2, 3], windows: 168, outage_s: 5}
+    heterogeneous: {extra_nfs: [amf, ausf, nrf, nssf, pcf, smf, udm, udr], windows: 5}
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Experiment registry (consolidated 2026-12-02 from the final manuscript, docs/final_audit_v3.md and main.py).
+# status: FINAL (evidence of the final manuscript) | COMPLEMENTARY (supporting, run on request) | HISTORICAL (V1/V2
+# evidence kept in results/reference; not re-executed by default) | SUPERSEDED | BLOCKED | NOT_APPLICABLE.
+# run_experiments.sh executes the FINAL entries in the order listed (COMPLEMENTARY/HISTORICAL ones only when named
+# with --experiment). testbed: drives the Open5GS/UERANSIM testbed (dedicated compose project nwdaf5gc-exp).
+# needs: experiments whose evidence must exist in the same campaign first. exclusive: timing-sensitive.
+registry:
+  TESTS:  {status: FINAL, kind: tests, testbed: false, objective: "Automated unit, integration and AnalyticsInfo tests (pytest)"}
+  FORMAL: {status: FINAL, kind: formal, testbed: false, objective: "Bounded TLC model checking: CNSM 2025 spec, implemented semantics, delayed revocation (expected violation), lease model"}
+  E18:  {status: FINAL, mode: functional, testbed: false, objective: "Feedback batching, freshness bound and urgent flush: SVR, reaction delay, modelled management cost"}
+  E23:  {status: FINAL, mode: functional, testbed: false, objective: "canary_v2 with power-derived n_max on held-out seeds near the non-inferiority margin (negative result kept)"}
+  E19X: {status: FINAL, mode: operational_network, testbed: false, objective: "Revocation grid over revocation times (L1, real DEE/MLO code) vs analytical K+delta bound"}
+  E13:  {status: FINAL, mode: operational_network, testbed: true, objective: "5G core/RAN milestones: NFs, NRF, HTTP/2 SBI, PFCP, NGAP/SCTP, UE registration, PDU session, user plane"}
+  E21:  {status: FINAL, mode: operational_network, testbed: true, objective: "NWDAF-AIaaS NRF registration, heartbeat, discovery, re-registration after NRF restart"}
+  E14:  {status: FINAL, mode: operational_network, testbed: true, objective: "UPF telemetry acquisition under a controlled UE workload (ogstun counters from the UPF namespace)"}
+  E15:  {status: FINAL, mode: operational_network, testbed: true, needs: [E14], objective: "AI lifecycle and adaptation policies on measured UPF telemetry (replay) + live in-network admission"}
+  E15L: {status: FINAL, mode: operational_network, testbed: true, needs: [E14], objective: "Live lifecycle per policy on measured traces; violation phases; live = replay equality"}
+  E17:  {status: FINAL, mode: operational_network, testbed: true, needs: [E14], objective: "Resource-aware variant switching under a DEE CPU quota in the UPF namespace"}
+  E19:  {status: FINAL, mode: operational_network, testbed: true, objective: "Lease-based revocation under partitions: L1 grid + live iptables partition"}
+  E16:  {status: FINAL, mode: operational_network, testbed: true, exclusive: true, objective: "DEE inference impact on the UPF user plane (RTT, loss, TCP throughput) vs no-AIaaS baseline"}
+  E16B: {status: FINAL, mode: operational_network, testbed: true, exclusive: true, objective: "Training interference: unrestricted vs CPU quota vs cpuset isolation"}
+  E18D: {status: FINAL, mode: operational_network, testbed: true, needs: [E14], objective: "Feedback batching measured on the deployed management NF (cgroup CPU, requests, bytes)"}
+  E24:  {status: FINAL, mode: operational_network, testbed: true, needs: [E14], objective: "Nnwdaf_AnalyticsInfo NF_LOAD subset: discovery, mTLS, semantics, TS 29.520 schema conformance"}
+  E20:  {status: FINAL, mode: operational_network, testbed: false, needs: [E15], objective: "NWDAF-MLOps functional equivalent vs NWDAF-AIaaS (derived from E15 and reference E03; no new execution)"}
+  E00:  {status: COMPLEMENTARY, kind: discover, testbed: false, objective: "Environment, architecture and container-capability discovery (provenance)"}
+  E22:  {status: NOT_APPLICABLE, objective: "Core-RAN at 3GPP interfaces: covered by E13 (alias)"}
+  E01:  {status: HISTORICAL, mode: containerized, objective: "Protocol conformance against the deployed endpoint (V2, L2)"}
+  E02:  {status: HISTORICAL, mode: containerized, objective: "Heterogeneous lifecycle in containers, incl. E10 emulated domains (V2)"}
+  E03:  {status: HISTORICAL, mode: containerized, objective: "In-process vs sidecar vs remote inference, FP32/INT8 (V2; input of E20)"}
+  E04:  {status: HISTORICAL, mode: containerized, objective: "Management cost decomposition and batching (V2; cost superseded by E18D)"}
+  E05:  {status: HISTORICAL, objective: "Policy comparison derived inside E06 (V2)"}
+  E06:  {status: HISTORICAL, mode: containerized, objective: "Adaptation policies on final-evaluation seeds (V2)"}
+  E07:  {status: HISTORICAL, mode: containerized, objective: "Distributed fault tolerance (V2)"}
+  E08:  {status: HISTORICAL, mode: containerized, objective: "Governed deployment incl. revised canary (V2; superseded by E23)"}
+  E08B: {status: HISTORICAL, mode: containerized, objective: "Candidates near the non-inferiority margin (V2)"}
+  E09:  {status: HISTORICAL, mode: containerized, objective: "Scalability with DEE containers (V2)"}
+  E09B: {status: HISTORICAL, mode: containerized, objective: "Saturation attribution (V2)"}
+  EQ:   {status: HISTORICAL, mode: functional, objective: "FP32 vs INT8 (V1/V2)"}
+  ABL:  {status: HISTORICAL, mode: containerized, objective: "Ablations (V2)"}
+  PILOT: {status: HISTORICAL, mode: functional, objective: "idlm-v2 controller calibration on pilot seeds (V2)"}
+  E10:  {status: BLOCKED, objective: "Operational cross-domain RAN/O-RAN deployment (only emulated within E02; O-RAN interfaces not implemented)"}
+  E11:  {status: HISTORICAL, objective: "Architecture portability (only x86_64 validated)"}
+  E12:  {status: BLOCKED, objective: "Energy measurement (RAPL counters unavailable on the paper host)"}

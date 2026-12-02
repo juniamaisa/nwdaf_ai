@@ -1,0 +1,32 @@
+# 5G core (Open5GS) and RAN simulator (UERANSIM) built natively from pinned sources (deployment/5gc/fetch_sources.sh).
+# Build context: deployment/5gc. Kernel SCTP is absent on the evaluation host, so the AMF uses Open5GS's usrsctp
+# backend (meson -Dusrsctp=true) and UERANSIM's SCTP layer is ported to usrsctp; NGAP is SCTP over raw IPv4.
+# The UPF is Open5GS's userspace UPF (GTP-U over UDP, TUN device ogstun); no gtp5g kernel module is needed.
+ARG BASE=nwdaf-base:noble
+FROM ${BASE} AS build
+ARG JOBS=2
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      build-essential cmake ninja-build meson flex bison git pkg-config \
+      libsctp-dev libusrsctp-dev libc-ares-dev libgnutls28-dev libgcrypt-dev libssl-dev libmongoc-dev libbson-dev \
+      libyaml-dev libnghttp2-dev libmicrohttpd-dev libcurl4-gnutls-dev libtins-dev libtalloc-dev libidn-dev \
+ && rm -rf /var/lib/apt/lists/*
+COPY src/open5gs /src/open5gs
+RUN cd /src/open5gs && meson setup build --prefix=/opt/open5gs -Dusrsctp=true --buildtype=release \
+ && ninja -C build -j${JOBS} && ninja -C build install
+COPY src/UERANSIM /src/UERANSIM
+RUN cd /src/UERANSIM && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -G Ninja && ninja -C build -j${JOBS} nr-gnb nr-ue nr-cli \
+ && mkdir -p /opt/ueransim && cp build/nr-gnb build/nr-ue build/nr-cli /opt/ueransim/
+
+FROM ${BASE}
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      libusrsctp2 libsctp1 libc-ares2 libgnutls30t64 libgcrypt20 libssl3t64 libmongoc-1.0-0t64 libbson-1.0-0t64 libyaml-0-2 \
+      libnghttp2-14 libmicrohttpd12t64 libcurl3t64-gnutls libtins4.5 libtalloc2 libidn12 \
+      iproute2 iputils-ping iptables iperf3 tcpdump curl python3 ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=build /opt/open5gs /opt/open5gs
+COPY --from=build /opt/ueransim /opt/ueransim
+# Open5GS installs its libraries under the multiarch directory of the build platform (x86_64-linux-gnu,
+# aarch64-linux-gnu, ...); register whichever exists instead of hard-coding x86_64.
+RUN ls -d /opt/open5gs/lib/*-linux-gnu > /etc/ld.so.conf.d/open5gs.conf && ldconfig
+ENV PATH=/opt/open5gs/bin:/opt/ueransim:$PATH
+WORKDIR /opt/open5gs

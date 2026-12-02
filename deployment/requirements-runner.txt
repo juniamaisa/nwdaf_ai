@@ -1,0 +1,10 @@
+# Runner additions (analysis, tests, schema checks). Versions as recorded in results/reference/environment/
+# dependency_availability.json; openapi-schema-validator was added in the final compliance pass (resolved version is
+# recorded in /opt/runner-pip-freeze.txt of the built image).
+pyarrow==26.0.1
+matplotlib==3.11.2
+pytest==9.1.1
+tabulate==0.10.0
+uvicorn==0.54.0
+referencing==0.37.0
+openapi-schema-validator

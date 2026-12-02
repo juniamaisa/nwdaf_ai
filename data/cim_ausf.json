@@ -1,0 +1,14 @@
+{
+ "nf": "ausf",
+ "source": "OUTPUT_ausf/dataset_output/bit40_compact_ausf_S32.npz",
+ "source_sha256": "57f54b66d441caffaed978f2a912901b0a1b8d8271f8718b3aeecee643428fb9",
+ "source_samples": 3102877,
+ "subset_samples": 35000,
+ "seed": 42,
+ "quota_per_split_balanced": {
+  "0": 20000,
+  "1": 5000,
+  "2": 10000
+ },
+ "split_strategy": "grouped_stratified_by_final_encoded_input_sha256"
+}

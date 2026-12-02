@@ -1,0 +1,18 @@
+# Reference AI-service intents. Thresholds were fixed from pilot runs (docs/methodology.md, Sec. "Pilot calibration").
+intents:
+  cim:
+    service: cognitive_integrity
+    task: binary_classification
+    data_source: daaas://cim/free5gc-traces
+    execution_profile: {placement: local, runtime: onnx, precision: int8, architecture: x86_64}
+    constraints: {min_recall: 0.98, min_pr_auc: 0.98, max_p95_latency_ms: 0.5, max_memory_mb: 8}
+    adaptation_policy: {enabled: true, strategy: feedback_triggered, rollout: canary}
+    training: {family: tiny_sep_cnn, epochs: 6, batch_size: 256, lr: 0.001}
+  load:
+    service: load_prediction
+    task: regression
+    data_source: daaas://upf/load
+    execution_profile: {placement: local, runtime: onnx, precision: fp32, architecture: x86_64}
+    constraints: {max_mae: 0.15, max_p95_latency_ms: 2.0, max_memory_mb: 32}
+    adaptation_policy: {enabled: true, strategy: feedback_triggered, rollout: canary}
+    training: {family: mlp, epochs: 30, batch_size: 128, lr: 0.003}

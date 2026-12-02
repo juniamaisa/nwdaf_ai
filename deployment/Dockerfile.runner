@@ -1,0 +1,17 @@
+# Experiment/validation runner: the management runtime (same Python stack as the deployed manager) plus the tools the
+# orchestrator needs (Docker CLI + Compose plugin, Java for TLC, analysis/test packages). It joins the testbed network
+# so that the 5G testbed addresses (10.55.0.0/24) are reachable on every Docker host, including Docker Desktop
+# (Windows/macOS), where bridge networks are not routable from the host. Runs as root because it drives the Docker
+# socket of the host (docker exec/update/compose), exactly as the host-side runner did on the paper host.
+ARG RUNTIME=nwdaf-mgmt-runtime:latest
+FROM ${RUNTIME}
+USER root
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      docker.io docker-compose-v2 default-jre-headless git openssl \
+ && rm -rf /var/lib/apt/lists/*
+COPY deployment/requirements-runner.txt /tmp/requirements-runner.txt
+RUN --mount=type=secret,id=ca,required=false sh -c '[ -f /run/secrets/ca ] && export PIP_CERT=/run/secrets/ca; \
+    pip install --no-cache-dir -r /tmp/requirements-runner.txt' \
+ && pip freeze > /opt/runner-pip-freeze.txt
+ENV OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /repo

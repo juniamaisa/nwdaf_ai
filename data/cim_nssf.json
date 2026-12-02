@@ -1,0 +1,14 @@
+{
+ "nf": "nssf",
+ "source": "OUTPUT_nssf/dataset_output/bit40_compact_nssf_S32.npz",
+ "source_sha256": "7bce8564ef63a1dab059316a2754f73531022a1c745bac26009a11b72c302959",
+ "source_samples": 2787395,
+ "subset_samples": 35000,
+ "seed": 42,
+ "quota_per_split_balanced": {
+  "0": 20000,
+  "1": 5000,
+  "2": 10000
+ },
+ "split_strategy": "grouped_stratified_by_final_encoded_input_sha256"
+}

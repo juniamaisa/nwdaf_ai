@@ -1,0 +1,10 @@
+# Base image nwdaf-base:noble from the official Ubuntu 24.04 image, for hosts that can reach a container registry.
+# Same package set as make_base.sh (debootstrap path, used by the paper host where registries were unreachable).
+# Built natively for the host architecture (amd64 and arm64 are published for ubuntu:24.04).
+ARG UBUNTU=ubuntu:24.04
+FROM ${UBUNTU}
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ca-certificates python3 python3-venv python3-pip libgomp1 iproute2 curl procps iputils-ping openssl \
+ && rm -rf /var/lib/apt/lists/*
+ENV LANG=C.UTF-8
+CMD ["/bin/bash"]

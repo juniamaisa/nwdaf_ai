@@ -1,0 +1,14 @@
+{
+ "nf": "nrf",
+ "source": "OUTPUT_nrf/dataset_output/bit40_compact_nrf_S32.npz",
+ "source_sha256": "5a447c5d2bccbf478d85c363111c8059b2b526cfd1f1b2fc157705818d04ef87",
+ "source_samples": 3912414,
+ "subset_samples": 35000,
+ "seed": 42,
+ "quota_per_split_balanced": {
+  "0": 20000,
+  "1": 5000,
+  "2": 10000
+ },
+ "split_strategy": "grouped_stratified_by_final_encoded_input_sha256"
+}

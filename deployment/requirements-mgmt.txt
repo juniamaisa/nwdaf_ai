@@ -1,0 +1,6 @@
+# Management image additions (MLO, MRV, FA, DAaaS, TrainCluster). PyTorch from PyPI ships CUDA libraries;
+# with access to download.pytorch.org pass --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cpu.
+torch==2.15.0
+onnxscript==0.7.2
+pandas==3.0.5
+PyJWT==2.15.0

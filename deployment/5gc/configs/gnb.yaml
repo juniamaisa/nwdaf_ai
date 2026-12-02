@@ -1,0 +1,15 @@
+mcc: '999'
+mnc: '70'
+nci: '0x000000010'
+idLength: 32
+tac: 1
+linkIp: 10.55.0.30
+ngapIp: 10.55.0.30
+gtpIp: 10.55.0.30
+amfConfigs:
+- address: 10.55.0.5
+  port: 38412
+slices:
+- sst: 1
+ignoreStreamIds: true
+cellAccessType: nr

@@ -1,0 +1,25 @@
+# FROZEN before final evaluation. sha256 of the body below recorded in every final run manifest.
+policy: proposed_v2
+overrides:
+  predictive_trigger: false
+  urgent_rollout: direct
+selected_label: v2-c13
+calibration:
+  seed_partition: pilot
+  seeds:
+  - 2001
+  - 2002
+  - 2003
+  - 2004
+  - 2005
+  scenarios:
+  - stationary
+  - gradual
+  - abrupt
+  - recurring
+  - bursty
+  windows: 168
+  objective: min mean SVR s.t. quiet-scenario actions <= idlm-v1 + 0.5
+  pilot_svr: 0.11571428571428571
+  pilot_svr_idlm_v1: 0.1261904761904762
+  run_dir: results/functional/PILOT/20261127T203251-paper

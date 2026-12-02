@@ -1,0 +1,18 @@
+# Management image: MLO + MRV + FA + DAaaS + TrainCluster (one management process; logical separation kept).
+# Thin code layer on top of the runtime image (Dockerfile.mgmt-runtime), so code changes do not reinstall torch.
+ARG RUNTIME=nwdaf-mgmt-runtime:latest
+FROM ${RUNTIME}
+USER root
+RUN rm -rf /app && mkdir -p /app
+WORKDIR /app
+COPY config/ config/
+COPY use_cases/ use_cases/
+COPY dee/ dee/
+COPY nwdaf/ nwdaf/
+COPY training/ training/
+COPY daaas/ daaas/
+USER nwdaf
+ENV NWDAF_RUNTIME=/data
+EXPOSE 8443
+CMD ["hypercorn", "--bind", "0.0.0.0:8443", "--certfile", "/certs/nwdaf-aiaas.crt", "--keyfile", "/certs/nwdaf-aiaas.key", \
+     "--ca-certs", "/certs/ca.crt", "--verify-mode", "CERT_REQUIRED", "--keep-alive", "120", "nwdaf.api:serve_app()"]
